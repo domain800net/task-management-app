@@ -1,30 +1,28 @@
-const STORAGE_KEY = "taskManagerTasks";
-
-// Save tasks in the browser
+const STORAGE_KEY = "task-manager-tasks";
+function loadTasks() {
+    try {
+        const savedText = localStorage.getItem(STORAGE_KEY);
+        if (!savedText) return [];
+        const parsed = JSON.parse(savedText);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(task =>
+            task &&
+            typeof task.id === "string" &&
+            typeof task.title === "string" &&
+            ["Low", "Medium", "High"].includes(task.priority) &&
+            typeof task.completed === "boolean"
+        );
+    } catch (error) {
+        console.error("Could not load saved tasks:", error);
+        return [];
+    }
+}
 function saveTasks(tasks) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
         return true;
     } catch (error) {
-        console.error("Unable to save tasks:", error);
+        console.error("Could not save tasks:", error);
         return false;
-    }
-}
-
-// Load tasks from the browser
-function loadTasks() {
-    try {
-        const savedTasks = localStorage.getItem(STORAGE_KEY);
-
-        if (!savedTasks) {
-            return [];
-        }
-
-        const tasks = JSON.parse(savedTasks);
-
-        return Array.isArray(tasks) ? tasks : [];
-    } catch (error) {
-        console.error("Unable to load tasks:", error);
-        return [];
     }
 }
